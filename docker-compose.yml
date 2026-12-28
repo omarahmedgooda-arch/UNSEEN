@@ -1,0 +1,27 @@
+# One command:  docker compose up --build   ->  http://localhost:8000
+services:
+  unseen:
+    build: .
+    env_file:
+      - path: .env               # optional API keys
+        required: false
+    ports:
+      - "127.0.0.1:8000:8000"     # only reachable from this computer
+    volumes:
+      - unseen-data:/data         # SQLite database survives restarts
+    networks: [lab]
+
+  # Isolated lab target: the ONLY host where Nmap/Nuclei are allowed.
+  lab:
+    image: nginx:alpine
+    volumes:
+      - ./lab/site:/usr/share/nginx/html:ro
+    networks:
+      lab:
+        aliases: [unseen.test]   # unseen.test resolves to this container's private IP
+
+networks:
+  lab:
+
+volumes:
+  unseen-data:

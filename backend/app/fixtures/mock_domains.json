@@ -1,0 +1,467 @@
+{
+ "_note": "SYNTHETIC data for the team-controlled mock domain unseen.test. No real organisation, person or credential. empty.test = synthetic edge case with no public records (TC-04).",
+ "unseen.test": {
+  "rdap": {
+   "objectClassName": "domain",
+   "ldhName": "unseen.test",
+   "handle": "UNSEEN-TEST",
+   "status": ["client transfer prohibited", "server delete prohibited"],
+   "events": [
+    {"eventAction": "registration", "eventDate": "2024-02-11T09:30:00Z"},
+    {"eventAction": "last changed", "eventDate": "2026-01-15T12:00:00Z"},
+    {"eventAction": "expiration", "eventDate": "2027-02-11T09:30:00Z"}
+   ],
+   "entities": [
+    {"objectClassName": "entity", "roles": ["registrar"], "vcardArray": ["vcard", [["version", {}, "text", "4.0"], ["fn", {}, "text", "UNSEEN Lab Registrar"]]]},
+    {"objectClassName": "entity", "roles": ["registrant"], "vcardArray": ["vcard", [["version", {}, "text", "4.0"], ["fn", {}, "text", "REDACTED FOR PRIVACY"], ["email", {}, "text", "registrant.jdoe@unseen.test"], ["tel", {}, "text", "+20 155 234 5566"]]]}
+   ],
+   "nameservers": [
+    {"objectClassName": "nameserver", "ldhName": "ns1.unseen.test"},
+    {"objectClassName": "nameserver", "ldhName": "ns2.unseen.test"}
+   ]
+  },
+  "crtsh": [
+   {
+    "issuer_name": "C=US, O=Let's Encrypt, CN=R11",
+    "name_value": "unseen.test\nwww.unseen.test",
+    "not_before": "2026-10-01T00:00:00",
+    "not_after": "2026-12-30T00:00:00"
+   },
+   {
+    "issuer_name": "C=US, O=Let's Encrypt, CN=R11",
+    "name_value": "mail.unseen.test",
+    "not_before": "2026-10-01T00:00:00",
+    "not_after": "2026-12-30T00:00:00"
+   },
+   {
+    "issuer_name": "C=US, O=Let's Encrypt, CN=R10",
+    "name_value": "dev.unseen.test",
+    "not_before": "2026-09-01T00:00:00",
+    "not_after": "2026-11-30T00:00:00"
+   },
+   {
+    "issuer_name": "C=US, O=Let's Encrypt, CN=R10",
+    "name_value": "vpn.unseen.test",
+    "not_before": "2026-09-01T00:00:00",
+    "not_after": "2026-11-30T00:00:00"
+   },
+   {
+    "issuer_name": "C=US, O=Let's Encrypt, CN=R10",
+    "name_value": "*.portal.unseen.test",
+    "not_before": "2026-08-01T00:00:00",
+    "not_after": "2026-10-30T00:00:00"
+   }
+  ],
+  "dns": {
+   "unseen.test": {
+    "A": [
+     "10.10.10.10"
+    ],
+    "AAAA": [],
+    "MX": [
+     "10 aspmx.l.google.com."
+    ],
+    "NS": [
+     "ns1.cloudflare.com.",
+     "ns2.cloudflare.com."
+    ],
+    "TXT": [
+     "v=spf1 include:_spf.google.com ~all",
+     "google-site-verification=SYNTHETIC123"
+    ]
+   },
+   "_dmarc.unseen.test": {
+    "TXT": [
+     "v=DMARC1; p=none; rua=mailto:dmarc@unseen.test"
+    ]
+   },
+   "www.unseen.test": {
+    "A": [
+     "10.10.10.10"
+    ]
+   },
+   "mail.unseen.test": {
+    "A": [
+     "10.10.10.20"
+    ]
+   },
+   "dev.unseen.test": {
+    "A": [
+     "10.10.10.30"
+    ]
+   },
+   "vpn.unseen.test": {
+    "A": [
+     "10.10.10.40"
+    ]
+   },
+   "portal.unseen.test": {
+    "A": [
+     "10.10.10.10"
+    ]
+   }
+  },
+  "internetdb:10.10.10.10": {
+   "ip": "10.10.10.10",
+   "ports": [
+    80,
+    443,
+    8080
+   ],
+   "cpes": [
+    "cpe:/a:nginx:nginx:1.18.0"
+   ],
+   "hostnames": [
+    "unseen.test"
+   ],
+   "tags": [],
+   "vulns": [
+    "CVE-2021-23017"
+   ]
+  },
+  "internetdb:10.10.10.20": {
+   "ip": "10.10.10.20",
+   "ports": [
+    25,
+    443,
+    587
+   ],
+   "cpes": [],
+   "hostnames": [
+    "mail.unseen.test"
+   ],
+   "tags": [],
+   "vulns": []
+  },
+  "internetdb:10.10.10.30": {
+   "ip": "10.10.10.30",
+   "ports": [
+    22,
+    3306,
+    8080
+   ],
+   "cpes": [
+    "cpe:/a:apache:http_server:2.4.49"
+   ],
+   "hostnames": [
+    "dev.unseen.test"
+   ],
+   "tags": [
+    "database"
+   ],
+   "vulns": [
+    "CVE-2021-41773",
+    "CVE-2021-42013"
+   ]
+  },
+  "internetdb:10.10.10.40": {
+   "ip": "10.10.10.40",
+   "ports": [
+    443
+   ],
+   "cpes": [],
+   "hostnames": [
+    "vpn.unseen.test"
+   ],
+   "tags": [
+    "vpn"
+   ],
+   "vulns": []
+  },
+  "kev": {
+   "vulnerabilities": [
+    {
+     "cveID": "CVE-2021-41773",
+     "requiredAction": "Apply updates per vendor instructions.",
+     "dueDate": "2021-11-17"
+    },
+    {
+     "cveID": "CVE-2021-42013",
+     "requiredAction": "Apply updates per vendor instructions.",
+     "dueDate": "2021-11-17"
+    }
+   ]
+  },
+  "cvedb:CVE-2021-23017": {
+   "cve_id": "CVE-2021-23017",
+   "summary": "nginx resolver off-by-one (1.18.0).",
+   "cvss_v3": 7.7,
+   "epss": 0.05,
+   "kev": false
+  },
+  "cvedb:CVE-2021-41773": {
+   "cve_id": "CVE-2021-41773",
+   "summary": "Apache HTTP Server 2.4.49 path traversal.",
+   "cvss_v3": 7.5,
+   "epss": 0.94,
+   "kev": true
+  },
+  "cvedb:CVE-2021-42013": {
+   "cve_id": "CVE-2021-42013",
+   "summary": "Apache HTTP Server 2.4.49/2.4.50 path traversal and RCE.",
+   "cvss_v3": 9.8,
+   "epss": 0.94,
+   "kev": true
+  },
+  "hudsonrock": {
+   "total": 3,
+   "totalStealers": 3,
+   "employees": 1,
+   "users": 2,
+   "third_parties": 0,
+   "message": "Synthetic counts"
+  },
+  "hr_email:j.doe@unseen.test": {
+   "message": "Synthetic: this address was seen on a computer infected by an info-stealer.",
+   "stealers": [
+    {
+     "date_compromised": "2026-10-14T09:12:00.000Z",
+     "computer_name": "SYNTH-PC-01",
+     "top_passwords": [
+      "Sy*****"
+     ]
+    }
+   ]
+  },
+  "xon:j.doe@unseen.test": {
+   "breaches": [
+    [
+     "SyntheticBreach2023",
+     "MockForum2021"
+    ]
+   ],
+   "email": "j.doe@unseen.test"
+  },
+  "xon:security@unseen.test": {
+   "Error": "Not found"
+  },
+  "wayback": [
+   [
+    "original",
+    "timestamp",
+    "mimetype",
+    "statuscode"
+   ],
+   [
+    "http://unseen.test/docs/annual-report-2025.pdf",
+    "20250301000000",
+    "application/pdf",
+    "200"
+   ],
+   [
+    "http://unseen.test/docs/staff-handbook.docx",
+    "20250410000000",
+    "application/vnd.openxmlformats",
+    "200"
+   ],
+   [
+    "http://dev.unseen.test/backup/db_2024.sql",
+    "20240611000000",
+    "text/plain",
+    "200"
+   ],
+   [
+    "http://dev.unseen.test/.env",
+    "20240611000000",
+    "text/plain",
+    "200"
+   ]
+  ],
+  "theharvester": {
+   "emails": [
+    "j.doe@unseen.test",
+    "m.ali@unseen.test",
+    "sara.hassan@unseen.test",
+    "security@unseen.test",
+    "info@unseen.test"
+   ],
+   "hosts": [
+    "www.unseen.test",
+    "mail.unseen.test",
+    "dev.unseen.test"
+   ]
+  },
+  "ransomwarelive": [
+   {
+    "victim": "unseen.test (Synthetic Lab Org)",
+    "group": "mockgroup",
+    "attackdate": "2026-11-02",
+    "country": "EG",
+    "website": "unseen.test"
+   }
+  ],
+  "ahmia": "<ol><li class=\"result\"><h4><a href=\"#\">Synthetic forum: unseen.test staff list - contact j.doe@unseen.test +20 100 123 4567</a></h4><cite>abcdefghijklmnopqrstuvwxyz234567abcdefghijklmnopqrstuv.onion</cite></li><li class=\"result\"><h4><a href=\"#\">Mock paste mentioning unseen.test VPN</a></h4><cite>mockmockmockmockmockmockmockmockmockmockmockmockmockmock.onion</cite></li></ol>",
+  "epss": {
+   "data": [
+    {
+     "cve": "CVE-2021-23017",
+     "epss": "0.0521",
+     "percentile": "0.93"
+    },
+    {
+     "cve": "CVE-2021-41773",
+     "epss": "0.9440",
+     "percentile": "0.999"
+    },
+    {
+     "cve": "CVE-2021-42013",
+     "epss": "0.9436",
+     "percentile": "0.999"
+    }
+   ]
+  },
+  "nvd:CVE-2021-23017": {
+   "vulnerabilities": [
+    {
+     "cve": {
+      "id": "CVE-2021-23017",
+      "descriptions": [
+       {
+        "lang": "en",
+        "value": "A security issue in nginx resolver might allow an attacker to cause 1-byte memory overwrite."
+       }
+      ],
+      "metrics": {
+       "cvssMetricV31": [
+        {
+         "cvssData": {
+          "baseScore": 7.7,
+          "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:L/A:H"
+         }
+        }
+       ]
+      },
+      "weaknesses": [
+       {
+        "description": [
+         {
+          "value": "CWE-22"
+         }
+        ]
+       }
+      ],
+      "references": [
+       {
+        "url": "https://nginx.org/en/security_advisories.html",
+        "tags": [
+         "Vendor Advisory"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "nvd:CVE-2021-41773": {
+   "vulnerabilities": [
+    {
+     "cve": {
+      "id": "CVE-2021-41773",
+      "descriptions": [
+       {
+        "lang": "en",
+        "value": "Path traversal in Apache HTTP Server 2.4.49."
+       }
+      ],
+      "metrics": {
+       "cvssMetricV31": [
+        {
+         "cvssData": {
+          "baseScore": 7.5,
+          "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N"
+         }
+        }
+       ]
+      },
+      "weaknesses": [
+       {
+        "description": [
+         {
+          "value": "CWE-22"
+         }
+        ]
+       }
+      ],
+      "references": [
+       {
+        "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
+        "tags": [
+         "Vendor Advisory"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "nvd:CVE-2021-42013": {
+   "vulnerabilities": [
+    {
+     "cve": {
+      "id": "CVE-2021-42013",
+      "descriptions": [
+       {
+        "lang": "en",
+        "value": "Path traversal and RCE in Apache HTTP Server 2.4.49 and 2.4.50."
+       }
+      ],
+      "metrics": {
+       "cvssMetricV31": [
+        {
+         "cvssData": {
+          "baseScore": 9.8,
+          "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+         }
+        }
+       ]
+      },
+      "weaknesses": [
+       {
+        "description": [
+         {
+          "value": "CWE-22"
+         }
+        ]
+       }
+      ],
+      "references": [
+       {
+        "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
+        "tags": [
+         "Vendor Advisory"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  }
+ },
+ "empty.test": {
+  "crtsh": [],
+  "dns": {},
+  "hudsonrock": {
+   "total": 0,
+   "employees": 0,
+   "users": 0,
+   "third_parties": 0
+  },
+  "kev": {
+   "vulnerabilities": []
+  },
+  "wayback": [
+   [
+    "original",
+    "timestamp",
+    "mimetype",
+    "statuscode"
+   ]
+  ],
+  "theharvester": {
+   "emails": [],
+   "hosts": []
+  },
+  "ransomwarelive": [],
+  "ahmia": "<ol></ol>"
+ }
+}

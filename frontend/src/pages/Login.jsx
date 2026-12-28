@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { api } from "../api.js";
 
 // Sign in with Google (main way). Username + password is a fallback for offline lab demos; the server can turn it off.
-export default function Login({ onLogin, pending }) {
+// It is shown inside the eye on the home page.
+export default function Login({ onLogin, pending, back }) {
   const [health, setHealth] = useState(null);
   const [showPw, setShowPw] = useState(false);
   const [signup, setSignup] = useState(false);          // "Create account" instead of "Sign in"
@@ -27,11 +28,9 @@ export default function Login({ onLogin, pending }) {
 
   return (
     <div className="login">
-      <div className="glow" style={{ top: "-10%" }} />
-      <div className="card">
-        <a href="/" className="wm">UNSEEN</a>
-        {pending && <p style={{ margin: "0 0 4px" }}>One step before we scan <b className="mono">{pending}</b></p>}
-        <p className="t3" style={{ margin: 0 }}>{health.setup_needed ? "First sign-in becomes the admin." : health.google_login ? "Sign in or create a free account with Google. Your scans stay private to you."
+        <h1>{pending ? "One step left" : "Sign in"}</h1>
+        {pending && <p>Then we check <b className="mono">{pending}</b></p>}
+        <p>{health.setup_needed ? "First sign-in becomes the admin." : health.google_login ? "Sign in or create a free account with Google. Your scans stay private to you."
           : signup ? "Create a free account. Your scans stay private to you." : "Sign in to see your scans."}</p>
         {health.google_login && (
           <a className="btn gbtn" href="/api/auth/google/start">
@@ -55,7 +54,7 @@ export default function Login({ onLogin, pending }) {
           </>
         )}
         {error && <div className="alert">{error}</div>}
-      </div>
+        <button className="link" onClick={back}>Back</button>
     </div>
   );
 }
