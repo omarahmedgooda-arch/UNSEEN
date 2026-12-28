@@ -159,6 +159,11 @@ API keys, user data and the setup of the live server are not here.
 
 Live beta. Started as a university team project and is growing into a hosted platform.
 
+## Thanks
+
+Thank you to **Govany Yohnis**, **Mohamed Ali Ramadan** and **Youssef Tamer**, who shared the cost of the server and
+helped with the project.
+
 ---
 
 Copyright (c) 2026 UNSEEN. All rights reserved.
