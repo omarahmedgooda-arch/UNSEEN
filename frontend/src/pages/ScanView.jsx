@@ -4,7 +4,7 @@ import { FEATURE_NAMES, Finding, bandColor, grade } from "../components/ui.jsx";
 import { Ring } from "./Landing.jsx";
 import Correlation from "../components/Correlation.jsx";
 import Evidence from "./Evidence.jsx";
-import { Coverage, CveTable, Dorks, SOURCES, Upload } from "./Extras.jsx";
+import { Coverage, CveTable, Dorks, Registration, SOURCES, Upload } from "./Extras.jsx";
 
 const STEPS = ["attack_surface", "email", "vulns", "documents", "darkweb", "lab", "correlate"];
 const STEP_LABEL = { ...FEATURE_NAMES, correlate: "Passive ↔ active correlation" };
@@ -59,6 +59,7 @@ export default function ScanView({ id, back }) {
   const r = scan.risk;
   const count = (b) => scan.findings.filter((f) => f.band === b && f.score >= 1).length;
   const areas = Object.keys(FEATURE_NAMES).filter((k) => scan.findings.some((f) => f.feature === k));
+  const counted = r?.count_only ? scan.summary?.email : null;   // someone else's email: number of breaches only
   const shown = tab === "all" ? scan.findings : scan.findings.filter((f) => f.feature === tab);
 
   return (
@@ -79,15 +80,20 @@ export default function ScanView({ id, back }) {
       {running ? <Live scan={scan} /> : (
         <>
           <div className="score">
-            <Ring score={r.score} color={bandColor[r.band]} />
+            <Ring score={r.graded ? r.score : counted?.breaches ?? "–"} color={r.graded ? bandColor[r.band] : "var(--t3)"} />
             <div>
-              <div className="big" style={{ color: bandColor[r.band] }}>{r.band} risk · Grade {grade(r.score)}</div>
+              <div className="big" style={{ color: r.graded ? bandColor[r.band] : "var(--t2)" }}>
+                {counted && counted.breaches != null ? `Found in ${counted.breaches} known breach${counted.breaches === 1 ? "" : "es"}` : !r.missing.length ? `${r.band} risk · Grade ${grade(r.score)}` : r.graded ? `Incomplete scan · at least Grade ${grade(r.score)}` : "Incomplete scan · not graded"}</div>
               <div className="t3 small">{count("Critical")} critical · {count("High")} high · {count("Medium")} medium · {count("Low")} low · {scan.findings.length} findings</div>
               <div className="sevbar">
                 {["Critical", "High", "Medium", "Low"].map((b) => count(b) > 0 && <i key={b} style={{ flex: count(b), background: bandColor[b] }} />)}
               </div>
             </div>
           </div>
+
+          {counted && <p className="hint">{counted.why_hidden}</p>}
+          {r.missing.length > 0 && <div className="alert"><b>{r.missing.length} source(s) did not answer:</b> {r.missing.join(", ")}.
+            This is not a clean result. Run the scan again later.</div>}
 
           <div className="tabs">
             <button className={tab === "all" ? "on" : ""} onClick={() => setTab("all")}>All<em>{scan.findings.length}</em></button>
@@ -98,6 +104,7 @@ export default function ScanView({ id, back }) {
           </div>
 
           {tab !== "all" && tab !== "evidence" && <p className="t3 small" style={{ margin: "12px 0 0" }}>Sources: {SOURCES[tab]}</p>}
+          {tab === "attack_surface" && <Registration reg={scan.summary?.attack_surface?.registration} />}
           {tab === "lab" && <><Coverage cov={scan.summary?.lab?.coverage} /><Correlation scan={scan} /></>}
           {tab === "vulns" && <CveTable cves={scan.summary?.vulns?.cves} />}
           {tab === "documents" && <><Upload id={scan.id} reload={load} /><Dorks dorks={scan.summary?.documents?.dorks} /></>}

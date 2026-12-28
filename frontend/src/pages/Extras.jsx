@@ -2,7 +2,7 @@ import { useState } from "react";
 import { api } from "../api.js";
 
 export const SOURCES = {
-  attack_surface: "crt.sh · DNS · Shodan (InternetDB / API) · Censys · VirusTotal",
+  attack_surface: "crt.sh · DNS · RDAP/WHOIS · Shodan (InternetDB / API) · Censys · VirusTotal",
   email: "SPF/DMARC (DNS) · Hudson Rock · XposedOrNot",
   vulns: "Shodan · NVD (NIST) · CISA KEV · FIRST EPSS · Shodan CVEDB",
   documents: "Wayback CDX · theHarvester · Hunter.io · exiftool · Google dorks (manual)",
@@ -68,6 +68,30 @@ export function CveTable({ cves }) {
           </tr>))}
         </tbody>
       </table>
+    </div>
+  );
+}
+
+export function Registration({ reg }) {
+  if (!reg) return null;
+  const days = reg.expires ? Math.round((new Date(reg.expires) - Date.now()) / 86400000) : null;
+  const rows = [
+    ["Registrar", reg.registrar],
+    ["Registered", reg.created],
+    ["Last changed", reg.updated],
+    ["Expires", reg.expires && `${reg.expires}${days != null ? ` (${days} days)` : ""}`],
+    ["Name servers", reg.nameservers?.length ? reg.nameservers.join(", ") : null],
+    ["Status", reg.status?.length ? reg.status.join(", ") : null],
+  ].filter(([, v]) => v);
+  return (
+    <div className="panel">
+      <h3>Domain registration <small>WHOIS via RDAP · registry lookup (passive)</small></h3>
+      <table>
+        <tbody>{rows.map(([k, v]) => (
+          <tr key={k}><th style={{ textAlign: "left", width: 150, color: "var(--t3)", fontWeight: 500 }}>{k}</th><td>{v}</td></tr>
+        ))}</tbody>
+      </table>
+      <p className="t3 small" style={{ marginTop: 8 }}>Information only, not scored. Registrant name, email, phone and address are redacted before storage (TC-03).</p>
     </div>
   );
 }

@@ -53,9 +53,9 @@ export default function NewScan({ onStarted, user }) {
       {notApproved && user?.role === "admin" && (
         <div className="panel" style={{ marginTop: 8 }}>
           <b>Record written authorisation for {domain} (passive only)</b>
-          <p className="dim">Who approved it, and where is the proof (email, sheet, instructor's brief + date). Logged in the scope log.</p>
+          <p className="dim">Who approved it, and where is the proof (email, sheet, signed letter + date). Logged in the scope log.</p>
           <div className="row">
-            <input value={auth.approved_by} onChange={(e) => setAuth({ ...auth, approved_by: e.target.value })} placeholder="Approved by (name of the approver)" />
+            <input value={auth.approved_by} onChange={(e) => setAuth({ ...auth, approved_by: e.target.value })} placeholder="Approved by (name of the domain owner)" />
             <input value={auth.reference} onChange={(e) => setAuth({ ...auth, reference: e.target.value })} placeholder="Reference (e.g. demo brief, 19 Dec 2026)" />
             <button type="button" disabled={busy || !auth.approved_by.trim() || !auth.reference.trim()} onClick={authorizeAndScan}>Authorise &amp; scan passive</button>
           </div>

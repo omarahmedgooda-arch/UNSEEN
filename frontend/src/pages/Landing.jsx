@@ -106,7 +106,7 @@ export default function Landing() {
           <button>Scan</button>
         </form>
         <p className="hint">{bad ? <span style={{ color: "#f08a8a" }}>{bad}</span> : kind === "email"
-          ? "Email check is passive: breach and infostealer lookups only."
+          ? "See how many known breaches an email is in. Details only for its owner."
           : "Passive by default. Active checks only after you prove you own the domain."}</p>
 
         <div className="preview rv">
@@ -172,10 +172,15 @@ export default function Landing() {
       <section className="final">
         <div className="kicker rv">See the unseen</div>
         <h2 className="rv d1">Know your exposure in minutes.</h2>
+        <div className="seg kind rv d1" style={{ margin: "30px auto 0" }}>
+          <button type="button" className={kind === "domain" ? "on" : ""} onClick={() => { setKind("domain"); setBad(""); }}>Domain</button>
+          <button type="button" className={kind === "email" ? "on" : ""} onClick={() => { setKind("email"); setBad(""); }}>Email</button>
+        </div>
         <form className="try rv d2" onSubmit={go}>
           <input value={domain} onChange={(e) => { setDomain(e.target.value); setBad(""); }} placeholder={kind === "email" ? "you@yourdomain.com" : "yourdomain.com"} aria-label={kind === "email" ? "Email" : "Domain"} />
           <button>Start a scan</button>
         </form>
+        {bad && <p className="hint rv d2" style={{ color: "#f08a8a" }}>{bad}</p>}
       </section>
       <footer><span className="wm" style={{ fontSize: 12 }}>UNSEEN</span><span className="ml">See the unseen.</span></footer>
     </div>
@@ -185,7 +190,7 @@ export default function Landing() {
 // Animated score ring (also used in the app).
 export function Ring({ score, color, size = 96 }) {
   const [p, setP] = useState(0);
-  useEffect(() => { const t = setTimeout(() => setP(score), 150); return () => clearTimeout(t); }, [score]);
+  useEffect(() => { const t = setTimeout(() => setP(Number(score) || 0), 150); return () => clearTimeout(t); }, [score]);
   const c = 2 * Math.PI * 42;
   return (
     <svg className="ring" width={size} height={size} viewBox="0 0 100 100">

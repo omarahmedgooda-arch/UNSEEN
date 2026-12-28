@@ -73,6 +73,8 @@ h2 { font-size: 13px; color: var(--t3); font-weight: 500; margin: 44px 0 10px; }
 .gD { background: rgba(242, 153, 74, .14); color: var(--high); } .gF { background: rgba(235, 87, 87, .14); color: var(--crit); }
 .gR { background: rgba(143, 116, 219, .14); color: var(--acc2); }
 .ml { margin-left: auto; }
+.reqbox { border-bottom: 1px solid var(--line); } .reqbox .verify { margin: 0 0 18px; } .item.req { border-bottom: 0; cursor: default; } .item.req:hover { background: none; padding-left: 6px; } .reqmain { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.top .count { display: inline-block; min-width: 18px; margin-left: 6px; padding: 0 5px; border-radius: 9px; background: var(--acc); color: #fff; font-size: 11px; line-height: 18px; text-align: center; }
 .empty { color: var(--t3); padding: 28px 0; text-align: center; border: 1px dashed var(--line); border-radius: 12px; margin-top: 8px; }
 
 /* ---------- score card ---------- */
@@ -247,3 +249,66 @@ details { margin-top: 12px; } summary { cursor: pointer; color: var(--t3); }
 .seg.kind button { height: 34px; padding: 0 16px; font-size: 13px; }
 .land .seg.kind { margin: 32px 0 -28px; }
 @media (max-width: 720px) { .seg.kind button { flex: none; } }
+
+/* ===================================================================
+   Responsive polish (keeps the approved v4 look; only adapts spacing
+   and touch sizes per device). Tablet gets a 2-column middle ground;
+   phones get bigger tap targets and safe-area padding.
+   =================================================================== */
+
+/* Tablet / small laptop: 3-up grids and the big hero are cramped between
+   ~760 and ~1040px, so drop to two columns and ease the type down. */
+@media (min-width: 761px) and (max-width: 1040px) {
+  .land section { padding: 96px 28px; }
+  .hero { padding-top: 130px !important; }
+  .hero h1 { font-size: 54px; }
+  .cards3, .feat { grid-template-columns: 1fr 1fr; }
+  .feat > div:last-child { grid-column: 1 / -1; }   /* 5 features: last spans full width */
+  .land h2 { font-size: 38px; }
+  .top { padding: 0 24px; } .wrap { padding: 44px 22px 72px; }
+}
+
+/* Phone: comfortable thumb targets (Apple/Material ~44px) and no edge crowding. */
+@media (max-width: 720px) {
+  /* App top bar: let the nav breathe and stay tappable. */
+  .top { height: 56px; gap: 18px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .top a, .top .me button { padding: 10px 0; }           /* taller hit area without changing the look */
+  .seg.kind button, .tabs button, .tabs2 button { min-height: 42px; }
+  .seg button { height: 46px; }
+  button.small, .btn.small { height: 36px; }             /* small buttons still ≥36px on touch */
+  .item { padding: 18px 6px; }                            /* scan list rows easier to tap */
+  .item.req { flex-wrap: wrap; gap: 10px; } .reqmain { flex-basis: 100%; }
+  .dorks a { padding: 9px 13px; }
+  /* Landing: full-width primary actions and a tappable nav button. */
+  .land nav { height: 60px; } .land nav .btn { height: 44px; }
+  .try input, .try button { height: 52px; }
+  .copy, .instr td code { word-break: break-all; }       /* long tokens/URLs wrap, no overflow */
+  /* Respect iPhone notches / home indicator. */
+  .wrap, .land section:last-of-type, .land footer { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
+}
+
+/* Very small phones (≤380px): tighten the hero so nothing clips. */
+@media (max-width: 380px) {
+  .hero h1 { font-size: 30px; } .land h2 { font-size: 26px; }
+  .nums b { font-size: 34px; } .stats b { font-size: 20px; }
+}
+
+/* Large laptops/desktops (≥1280px): the 1080px column looked small and marooned
+   in the middle of a wide screen, so widen the landing container, hero, scan box
+   and preview card to fill the space. Same v4 look, just bigger. Tablet/phone above
+   are untouched (this only raises the floor, never changes narrow layouts). */
+@media (min-width: 1280px) {
+  .land section { max-width: 1240px; padding: 120px 40px; }
+  .hero h1 { font-size: 86px; max-width: 1100px; }
+  .lead { font-size: 21px; max-width: 760px; }
+  .try { max-width: 760px; }
+  .try input, .try button { height: 58px; } .try input { font-size: 16px; }
+  .preview { max-width: 1240px; }
+  .land h2 { font-size: 50px; max-width: 880px; }
+}
+/* Very wide screens (≥1680px, e.g. 1920px at 100% scale): fill a bit more. */
+@media (min-width: 1680px) {
+  .land section { max-width: 1360px; }
+  .hero h1 { font-size: 94px; max-width: 1180px; }
+  .preview { max-width: 1360px; }
+}

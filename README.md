@@ -4,37 +4,45 @@
 
 **See what attackers see, before they do.**
 
-External attack surface & OSINT exposure platform: map a domain's public footprint,
-check if an email was exposed, score the risk, and get a fix list with evidence you can verify.
+External attack surface and OSINT exposure platform. It maps a domain's public footprint,
+checks if an email was in a known breach, scores the risk, and gives a fix list with evidence you can verify.
 
-![Landing page](docs/screenshots/landing.png)
+**[Open the live site](https://unseenscan.duckdns.org)** · [Screens](#screens) · [How it works](#how-a-scan-works)
+
+<a href="docs/video/unseen-video.mp4?raw=true"><img src="docs/video/preview.webp" width="820" alt="UNSEEN video, silent preview"></a>
+
+**[Download the full video with sound](docs/video/unseen-video.mp4?raw=true)** (1:27, 9 MB, Egyptian Arabic with subtitles)
+
+<sub>The picture above is a short silent preview. All data in it is a fictional company.</sub>
 
 </div>
-
----
 
 ## What it does
 
 | | Feature | Sources |
 |---|---|---|
 | 1 | **Attack surface map**: subdomains, DNS, exposed services | Certificate transparency (crt.sh), DNS, Shodan InternetDB / API, Censys, VirusTotal |
-| 2 | **Email exposure**: SPF / DMARC, breaches, info-stealer infections (counts only) | DNS, XposedOrNot, Hudson Rock |
+| 2 | **Email exposure**: SPF / DMARC, known breaches, infostealer infections (counts only) | DNS, XposedOrNot, Hudson Rock |
 | 3 | **Vulnerability exposure**: CVEs on exposed services, exploited-in-the-wild flag | NVD (CVSS), CISA KEV, FIRST EPSS, Shodan CVEDB |
-| 4 | **Documents & dorks**: archived sensitive files (URLs only, never opened) | Wayback CDX, theHarvester, exiftool, manual dork links |
+| 4 | **Documents and dorks**: archived sensitive files (URLs only, never opened) | Wayback CDX, theHarvester, exiftool, manual dork links |
 | 5 | **Dark web exposure**: leak-site claims and index mentions (no page visits) | ransomware.live, Ahmia |
-| 6 | **Risk score & evidence**: severity × impact × confidence, SHA-256 query log, scan diff, PDF-ready report | Built in |
+| 6 | **Risk score and evidence**: 0 to 100 score, SHA-256 query log, scan diff, report | Built in |
 
 ## Screens
 
-| Domain or email | Results and risk score |
-|---|---|
-| ![Domain or email](docs/screenshots/domain-email.png) | ![Results](docs/screenshots/results.png) |
+All screens show `unseen.test`, a synthetic lab domain.
 
-| Passive vs active correlation | Admin: API limits and health |
+| Landing page | Results and risk score |
 |---|---|
-| ![Active checks](docs/screenshots/active-checks.png) | ![API health](docs/screenshots/api-health.png) |
+| ![Landing page](docs/screenshots/landing.png) | ![Results](docs/screenshots/results.png) |
 
-<p align="center"><img src="docs/screenshots/mobile.png" width="260" alt="Mobile"></p>
+| Report with a fix list | Scope Gate: a domain with no permission is blocked |
+|---|---|
+| ![Report](docs/screenshots/report.png) | ![Scope Gate](docs/screenshots/scope-gate.png) |
+
+| Email check | Mobile |
+|---|---|
+| ![Email check](docs/screenshots/domain-email.png) | <img src="docs/screenshots/mobile.png" width="220" alt="Mobile"> |
 
 ## How a scan works
 
@@ -43,22 +51,29 @@ flowchart LR
     A[Domain or email] --> B{Scope Gate}
     B -- not allowed --> X[Blocked + logged]
     B -- passive --> C[Collect from public sources]
-    B -- active, verified owner only --> D[Nmap / TLS / WAF checks]
+    B -- active, with permission only --> D[Nmap / TLS / WAF / Nuclei checks]
     C --> E[Redact personal data]
     D --> F[Correlate passive vs active]
     E --> F
-    F --> G[Score + fix playbook]
+    F --> G[Score + how to fix]
     G --> H[Report + evidence ZIP with SHA-256]
 ```
 
-- **Passive by default.** Third-party sources only; nothing is sent to the target.
-- **Active only with proof.** Port, TLS and protection checks unlock only for a domain the user has verified
-  (DNS TXT record or `.well-known` file), an approved engagement, or the isolated lab target.
-- **Email mode is lookup-only.** Only the user's own email, or one on a domain they are authorised for.
+- **Passive by default.** Third-party sources only; no scan traffic goes to the target.
+- **Active only with permission.** Port, TLS and protection checks are closed until the user proves the domain is
+  theirs (DNS TXT record or a `.well-known` file) and the admin approves it. Outside that, active checks run only on
+  the isolated lab target, or on sites whose published policy allows them, by the admin and at a limited rate.
+- **Email check.** Any email shows only how many known breaches it is in. Details are for its proven owner only.
 
-## Ethics & security built in
+## How the score works
 
-- Scope Gate runs before every query and logs each decision (allowed / blocked).
+Each finding = severity × impact × confidence. For the overall score, each kind of problem counts once, by its worst
+finding, so hundreds of subdomains do not count as hundreds of problems. If a main source does not answer, the scan is
+marked **Incomplete** and the source is named. The weights are our own choice.
+
+## Ethics and security
+
+- The Scope Gate runs before every scan and logs each decision (allowed or blocked).
 - Personal data (emails, phones, names) is redacted **before** storage.
 - No leaked files are downloaded, no onion pages are visited, no credentials are shown: counts and metadata only.
 - Every outside call is logged with UTC time, URL and SHA-256 of the raw answer, so results can be checked and repeated.
@@ -66,21 +81,21 @@ flowchart LR
 
 ## Tech stack
 
-React (Vite) · Python FastAPI · SQLite · httpx · dnspython · Nmap · Docker
+React (Vite) · Python FastAPI · SQLite · httpx · dnspython · Nmap · Nuclei · Docker · Nginx
 
-## Repository
+## What is in this repository
 
-This public repository is a **showcase**: README, screenshots and the React frontend.
-The backend, collectors and scoring engine are kept in a private repository.
+This public repository is a **showcase**. The backend, collectors and scoring engine are in a private repository.
 
 ```
-frontend/          React UI (landing page, scans, scope, settings)
+docs/video/        The project video and its preview
 docs/screenshots/  Screens of the running platform (synthetic lab data)
+frontend/          React UI (landing page, scans, requests, scope, settings)
 ```
 
 ## Status
 
-Beta. Built as a university security project and growing into a hosted platform.
+Live beta. Built as a university security project and growing into a hosted platform.
 
 ---
 

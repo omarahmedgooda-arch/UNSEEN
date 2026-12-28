@@ -59,7 +59,7 @@ function VerifyRun({ domain, onDone }) {
   );
 }
 
-function DomainCard({ v, reload }) {
+export function DomainCard({ v, reload }) {
   const [tab, setTab] = useState("dns");
   const [label, cls] = STATE_LABEL[v.state] || ["?", "Medium"];
   const i = v.instructions;
@@ -206,6 +206,38 @@ function Engagements({ user }) {
   );
 }
 
+// Admin only: a site whose policy (or owner) allows automated scans. No second approval: the admin read the policy.
+function AddSite({ reload }) {
+  const empty = { site: "", policy: "", max_per_min: 60, policy_read: false };
+  const [form, setForm] = useState(empty);
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+  const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
+  async function save(e) {
+    e.preventDefault(); setMsg(""); setBusy(true);
+    try {
+      const r = await api("/api/scope/sites", { method: "POST", body: { ...form, max_per_min: Number(form.max_per_min) } });
+      setMsg(`${r.host} added. Scan ${r.domain} with Active from the home page.`); setForm(empty); reload();
+    } catch (err) { setMsg(err.message); }
+    setBusy(false);
+  }
+  return (
+    <form className="panel" onSubmit={save}>
+      <h3>Add a site for active scans <small>admin only · light, rate-limited checks on this exact host</small></h3>
+      <div className="row">
+        <input value={form.site} onChange={set("site")} placeholder="www.example.com" aria-label="Site" required />
+        <input value={form.policy} onChange={set("policy")} placeholder="Policy link (https://…), or who gave written permission and when" aria-label="Policy or permission" maxLength={300} required style={{ flex: 2 }} />
+        <label className="dim small">Max requests per minute<input type="number" min="20" max="120" value={form.max_per_min} onChange={set("max_per_min")} required /></label>
+      </div>
+      <div className="row" style={{ marginTop: 8 }}>
+        <label className="small" style={{ display: "flex", alignItems: "center", gap: 8 }}><input type="checkbox" style={{ width: "auto", minWidth: 0, flex: "none", margin: 0 }} checked={form.policy_read} onChange={(e) => setForm({ ...form, policy_read: e.target.checked })} required />I read the policy and it allows automated scans of this site.</label>
+        <span className="grow" /><button disabled={busy}>Add site</button>
+      </div>
+      {msg && <p className="note">{msg}</p>}
+    </form>
+  );
+}
+
 export default function Scope({ user }) {
   const [data, setData] = useState({ authorizations: [], log: [], verifications: [], lab_targets: [] });
   const [form, setForm] = useState({ domain: "", approved_by: "", reference: "", note: "" });
@@ -213,6 +245,9 @@ export default function Scope({ user }) {
   const load = () => api("/api/scope").then(setData);
   useEffect(() => { load(); }, []);
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
+
+  const admin = user.role === "admin";
+  const removeSite = (d) => api(`/api/scope/sites/${d}`, { method: "DELETE" }).then(load).catch((err) => setMsg(err.message));
 
   async function save(e) {
     e.preventDefault();
@@ -228,14 +263,15 @@ export default function Scope({ user }) {
     <div className="wrap wide">
       <div className="head"><div><h1>Scope</h1>
         <p className="sub">Passive needs written authorisation or proven ownership. Active needs proven ownership, an approved engagement inside its window, an in-scope bug bounty host, or the lab target {data.lab_targets.join(", ")}.</p></div></div>
+      {user.role === "admin" && <AddSite reload={load} />}
       <Ownership data={data} reload={load} />
       <Engagements user={user} />
       {user.role === "admin" && (
         <form className="panel" onSubmit={save}>
-          <h3>Record written authorisation <small>admin · passive only, e.g. the instructor's test domain</small></h3>
+          <h3>Record written authorisation <small>admin · passive only, e.g. a client's domain</small></h3>
           <div className="row">
             <input value={form.domain} onChange={set("domain")} placeholder="domain" required />
-            <input value={form.approved_by} onChange={set("approved_by")} placeholder="Approved by (name of the approver)" required />
+            <input value={form.approved_by} onChange={set("approved_by")} placeholder="Approved by (name of the domain owner)" required />
             <input value={form.reference} onChange={set("reference")} placeholder="Reference (email / date)" required />
             <button>Save</button>
           </div>
@@ -244,10 +280,13 @@ export default function Scope({ user }) {
       )}
       <div className="panel">
         <h3>Public bug bounty programmes <small>HackerOne policy = written permission · passive on the domain · active only on the in-scope host, light profile, under the rate limit</small></h3>
-        <table><thead><tr><th>Programme</th><th>Domain (passive)</th><th>Active host</th><th>Rate limit</th><th>Rule from the policy</th></tr></thead>
+        <table><thead><tr><th>Programme</th><th>Domain (passive)</th><th>Active host</th><th>Rate limit</th>{admin && <th>Active on this server</th>}<th>Rule from the policy</th>{admin && <th />}</tr></thead>
           <tbody>{(data.bounty_programs || []).map((p) => (
-            <tr key={p.domain}><td><a href={p.policy} target="_blank" rel="noreferrer noopener">{p.name}</a></td><td>{p.domain}</td>
-              <td>{p.active_host}</td><td>{p.max_rps} req/s</td><td>{p.rule}</td></tr>))}
+            <tr key={p.domain}><td>{p.policy.startsWith("https://") ? <a href={p.policy} target="_blank" rel="noreferrer noopener">{p.name}</a> : <>{p.name}<div className="dim small">{p.policy}</div></>}</td><td>{p.domain}</td>
+              <td>{p.active_host}</td><td>{p.added ? `${Math.round(p.max_rps * 60)} req/min` : `${p.max_rps} req/s`}</td>
+              {admin && <td><span className={`pill ${p.server_active ? "Low" : "Medium"}`}>{p.server_active ? "ADMIN ONLY" : "PASSIVE ONLY"}</span></td>}
+              <td>{p.rule}</td>
+              {admin && <td>{p.added && <button className="small ghost" onClick={() => removeSite(p.domain)}>Remove</button>}</td>}</tr>))}
           </tbody></table>
       </div>
       <div className="panel">

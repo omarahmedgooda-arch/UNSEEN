@@ -7,8 +7,9 @@ function Team({ user }) {
   const [f, setF] = useState({ username: "", password: "" });
   const [msg, setMsg] = useState("");
   const [email, setEmail] = useState("");
+  const [passwords, setPasswords] = useState(false);     // false = the server accepts Google sign-in only
   const load = () => api("/api/users").then(setUsers).catch(() => {});
-  useEffect(() => { load(); }, []);
+  useEffect(() => { load(); api("/api/health").then((h) => setPasswords(h.password_login)).catch(() => {}); }, []);
   if (user.role !== "admin") return null;
   const invite = async (e) => {
     e.preventDefault();
@@ -20,7 +21,7 @@ function Team({ user }) {
     try { await api("/api/auth/register", { method: "POST", body: f }); setF({ username: "", password: "" }); setMsg("User added."); load(); }
     catch (err) { setMsg(err.message); }
   };
-  const role = (u) => api(`/api/users/${u.id}/role`, { method: "POST", body: { role: u.role === "admin" ? "user" : "admin" } }).then(load).catch((e) => setMsg(e.message));
+  const role = (u, to) => api(`/api/users/${u.id}/role`, { method: "POST", body: { role: to } }).then(load).catch((e) => setMsg(e.message));
   return (
     <div className="panel">
       <h3>Users <small>everyone who signed up and what they scanned · a second admin is needed to approve engagements</small></h3>
@@ -28,17 +29,19 @@ function Team({ user }) {
         <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="teammate@gmail.com" required />
         <button>Add Google user</button>
       </form>
-      <details><summary>Add a username + password account instead</summary>
+      {passwords && <details><summary>Add a username + password account instead</summary>
       <form className="row" style={{ marginTop: 10 }} onSubmit={add}>
         <input value={f.username} onChange={(e) => setF({ ...f, username: e.target.value })} placeholder="username" required />
         <input type="password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} placeholder="password (10+ chars)" minLength={10} required />
         <button className="ghost">Add user</button>
-      </form></details>
+      </form></details>}
       {msg && <p className="note">{msg}</p>}
       <table style={{ marginTop: 10 }}><tbody>{users.map((u) => (
-        <tr key={u.id}><td className="mono">{u.email || u.username}</td><td><span className={`pill ${u.role === "admin" ? "High" : "Low"}`}>{u.role}</span></td><td className="t3 small">joined {ago(u.created_at)}{u.last_login ? ` · seen ${ago(u.last_login)}` : ""}</td>
+        <tr key={u.id}><td className="mono">{u.email || u.username}</td><td><span className={`pill ${u.role === "admin" ? "High" : u.role === "blocked" ? "Critical" : "Low"}`}>{u.role}</span></td><td className="t3 small">joined {ago(u.created_at)}{u.last_login ? ` · seen ${ago(u.last_login)}` : ""}</td>
           <td className="small">{u.scans} scans{u.blocked ? ` · ${u.blocked} blocked` : ""}{u.last_domain ? <> · last <span className="mono">{u.last_domain}</span></> : ""}</td>
-          <td>{u.id !== user.id && <button className="small ghost" onClick={() => role(u)}>{u.role === "admin" ? "Make user" : "Make admin"}</button>}</td></tr>))}
+          <td>{u.id !== user.id && <>
+            {u.role !== "blocked" && <button className="small ghost" onClick={() => role(u, u.role === "admin" ? "user" : "admin")}>{u.role === "admin" ? "Make user" : "Make admin"}</button>}{" "}
+            {u.role !== "admin" && <button className="small ghost" onClick={() => role(u, u.role === "blocked" ? "user" : "blocked")}>{u.role === "blocked" ? "Unblock" : "Block"}</button>}</>}</td></tr>))}
       </tbody></table>
     </div>
   );
