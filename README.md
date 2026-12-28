@@ -11,9 +11,9 @@ checks if an email was in a known breach, scores the risk, and gives a fix list 
 
 <a href="docs/video/unseen-video.mp4?raw=true"><img src="docs/video/preview.webp" width="820" alt="UNSEEN video, silent preview"></a>
 
-**[Download the full video with sound](docs/video/unseen-video.mp4?raw=true)** (1:27, 9 MB, Egyptian Arabic with subtitles)
+**[Download the full video with sound](docs/video/unseen-video.mp4?raw=true)** (1:16, 9.5 MB, Egyptian Arabic with English subtitles)
 
-<sub>The picture above is a short silent preview. All data in it is a fictional company, and it shows the site before the December 2026 redesign.</sub>
+<sub>The picture above is a short silent preview. All data in it is a fictional company.</sub>
 
 </div>
 
