@@ -9,11 +9,9 @@ checks if an email was in a known breach, scores the risk, and gives a fix list 
 
 **[Open the live site](https://unseenscan.duckdns.org)** · [Screens](#screens) · [Backend](#backend) · [Run it](#run-it-on-your-computer)
 
-<a href="docs/video/unseen-video.mp4?raw=true"><img src="docs/video/preview.webp" width="820" alt="UNSEEN video, silent preview"></a>
+https://github.com/user-attachments/assets/87b05805-85d7-4da1-a4c4-fd4f08f2ddcf
 
-**[Download the full video with sound](docs/video/unseen-video.mp4?raw=true)** (1:16, 9.5 MB, Egyptian Arabic with English subtitles)
-
-<sub>The picture above is a short silent preview. All data in it is a fictional company.</sub>
+<sub>1:16 with sound, in Egyptian Arabic with English subtitles. All data in it is a fictional company. [Download the video](docs/video/unseen-video.mp4?raw=true)</sub>
 
 </div>
 
